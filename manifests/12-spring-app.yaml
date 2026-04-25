@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-boot-app
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-boot
+  template:
+    metadata:
+      labels:
+        app: spring-boot
+    spec:
+      containers:
+      - name: spring-boot
+        image: bash:latest
+        command: ["/usr/local/bin/bash"]
+        args:
+          - -c
+          - |
+            echo "$(date '+%Y-%m-%d %H:%M:%S.000')  INFO 1 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 8080 (http)"
+            echo "$(date '+%Y-%m-%d %H:%M:%S.000')  INFO 1 --- [           main] o.s.boot.SpringApplication               : Started DemoApplication in 2.532 seconds (JVM running for 3.104)"
+            while true; do
+              echo "$(date '+%Y-%m-%d %H:%M:%S.123')  INFO 1 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'"
+              sleep 5
+              echo "$(date '+%Y-%m-%d %H:%M:%S.456') ERROR 1 --- [nio-8080-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception"
+              echo "java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"user_name\" is null"
+              echo "    at com.example.demo.UserController.getUser(UserController.java:42)"
+              sleep 10
+              echo "$(date '+%Y-%m-%d %H:%M:%S.789')  WARN 1 --- [           main] o.s.boot.actuate.endpoint.EndpointId     : Endpoint ID 'env' contains invalid characters: 'env'. This will be suppressed in a future release."
+              sleep 8
+            done

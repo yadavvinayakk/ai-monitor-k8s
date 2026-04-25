@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-generator
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-generator
+  template:
+    metadata:
+      labels:
+        app: log-generator
+    spec:
+      containers:
+      - name: log-generator
+        image: bash:latest
+        command: ["/usr/local/bin/bash"]
+        args:
+          - -c
+          - |
+            while true; do
+              echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR [PHP] Fatal error: Uncaught Error: Call to undefined function mysql_connect()"
+              sleep 5
+              echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR [HTTP] 500 Internal Server Error - POST /api/users"
+              sleep 3
+              echo "$(date '+%Y-%m-%d %H:%M:%S') WARNING [PHP] Notice: Undefined variable: user_id in /var/www/html/profile.php:45"
+              sleep 4
+              echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR [HTTP] 404 Not Found - GET /api/products/999"
+              sleep 6
+              echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR [PHP] PDOException: SQLSTATE[42S02]: Base table or view not found"
+              sleep 7
+              echo "$(date '+%Y-%m-%d %H:%M:%S') INFO [HTTP] 200 OK - GET /api/health"
+              sleep 2
+            done
